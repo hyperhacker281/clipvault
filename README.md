@@ -4,7 +4,7 @@
 
 ClipVault is a self-hosted alternative to emailing yourself links, moving screenshots through chat apps, or trusting a third-party clipboard history. A dependency-free Node 24 server stores short-lived clips and streams changes to connected clients. Native companions integrate with Android, iOS/iPadOS, Windows, macOS, and Linux clipboard workflows.
 
-[Try the interactive demo](https://clipvault-demo-git-demo-hypers-projects-e55131ba.vercel.app) · [Run it locally](#quick-start-local-credential-free) · [Source map](#source-map) · [Security model](#security-and-limitations)
+[Try the interactive demo](https://clipvault.manan-shah.tech) · [Run it locally](#quick-start-local-credential-free) · [Source map](#source-map) · [Security model](#security-and-limitations)
 
 ![ClipVault demo: shared clip history, device handoff, vault and native-client overview](demo-app/docs/demo-preview.png)
 
