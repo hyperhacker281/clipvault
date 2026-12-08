@@ -186,7 +186,7 @@ export default function App() {
                 </div>
                 <div>
                   <span className="device-mark device-tablet" />
-                  <strong>Tablet</strong>
+                  <strong>iPad</strong>
                   <small>received</small>
                 </div>
               </div>

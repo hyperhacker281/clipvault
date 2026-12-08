@@ -70,7 +70,11 @@ before(async () => {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
 
-  browser = await chromium.launch();
+  browser = await chromium.launch(
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
+      : {},
+  );
   context = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     permissions: ["clipboard-read", "clipboard-write"],
@@ -120,8 +124,8 @@ test("opens as a clearly synthetic tour with no external assets", async () => {
   assert.equal(await page.getByTestId("clip").count(), 6);
   assert.equal(
     await page.locator(".presence-item").count(),
-    3,
-    "All three synthetic devices are present",
+    4,
+    "All four synthetic devices are present",
   );
 
   await page.screenshot({
@@ -150,7 +154,7 @@ test("a double form submission still creates exactly one clip", async () => {
     form.requestSubmit();
   });
 
-  await waitForToast("Sent from Phone to Laptop and Tablet.");
+  await waitForToast("Sent from Phone to Laptop, MacBook and iPad.");
   await page.waitForFunction(
     (value) =>
       Array.from(document.querySelectorAll(".clip-text")).filter(
@@ -168,6 +172,25 @@ test("a double form submission still creates exactly one clip", async () => {
     1,
     "The repeated submit must not stack a duplicate card",
   );
+});
+
+test("a file chosen on the iPad propagates to all four device screens", async () => {
+  assert.equal(await page.getByTestId("demo-device").count(), 4);
+  await page.locator('[data-device="iPad"] input[type="file"]').setInputFiles({
+    name: "synthetic-floor-plan.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("Synthetic demo metadata, never uploaded."),
+  });
+
+  await waitForToast("Sent from iPad to Phone, Laptop and MacBook.");
+  assert.equal(await page.getByTestId("clip").count(), 7);
+  for (const device of ["Phone", "Laptop", "MacBook", "iPad"]) {
+    assert.match(await page.locator(`[data-device="${device}"]`).innerText(), /synthetic-floor-plan.pdf/);
+  }
+  assert.match(await page.getByTestId("clip").first().innerText(), /PDF/);
+  await page.locator(".hardware-screen").first().screenshot({ path: path.join(art, "demo-device.png") }).catch(async () => {
+    await page.screenshot({ path: path.join(art, "demo-device.png") });
+  });
 });
 
 test("filters and search narrow the shared history", async () => {

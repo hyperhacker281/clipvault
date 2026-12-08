@@ -14,9 +14,9 @@ ClipVault is a self-hosted alternative to emailing yourself links, moving screen
 
 The hosted demo is a static React build served from the `demo` branch. It never contacts the ClipVault API, reads your real clipboard, or requests an external resource. Its clipboard history and vault are seeded with synthetic data and disappear when the tab closes. The vault demonstration does run the real WebCrypto operations in your browser.
 
-1. **Send a clip.** Choose a source device, write something, and submit. Press the button twice: a repeat guard keeps a duplicate card from stacking.
+1. **Send between four visible devices.** Choose **Text** on the phone, laptop, MacBook or iPad, or **Attach file** on any of them. The clip propagates to every device screen with a receive animation and appears once in the shared history. File contents stay local; the simulation uses only the file's name, type and size.
 2. **Filter and search.** Narrow the history by text, images or files, then search for a phrase.
-3. **Pin, copy and delete.** A pinned clip stays at the top and loses its expiry timer. Copy writes to this browser's clipboard; delete removes the card.
+3. **Pin, copy and delete.** A pinned clip stays at the top and loses its expiry timer. Copy writes to this browser's clipboard; delete removes the card. Press send twice: a repeat guard keeps a duplicate card from stacking.
 4. **Seal a vault entry.** Create a vault with a ten-character password, seal the sample secret, and inspect the payload. Only salt, IV and ciphertext are shown. Lock and unlock it to watch the password requirement in practice.
 
 Run the same build locally:
@@ -35,7 +35,7 @@ npx playwright install chromium   # once
 npm test
 ```
 
-The six Playwright tests cover the synthetic-tour disclosure, the duplicate-submit guard, filters and search, pin/copy/delete, vault encrypt/lock/unlock behaviour, and a phone-sized layout with no horizontal overflow. They also fail on any external request or browser console error. Screenshots land in `demo-app/docs/`.
+The seven Playwright tests cover the synthetic-tour disclosure, the duplicate-submit guard, filters and search, pin/copy/delete, vault encrypt/lock/unlock behaviour, and a phone-sized layout with no horizontal overflow. They also fail on any external request or browser console error. Screenshots land in `demo-app/docs/`.
 
 The deployment uses the repository root `vercel.json`: it installs and builds only `demo-app/`, serves `demo-app/dist`, and deploys the `demo` branch rather than `main`.
 
@@ -158,7 +158,7 @@ ios/                    XcodeGen specification and Swift app/extensions
 windows/                .NET Windows tray application
 demo-app/               static React product tour used by the demo branch
   src/                  sync bench, vault, synthetic data, crypto helpers
-  tests/                six Playwright checks plus screenshot capture
+  tests/                seven Playwright checks plus screenshot capture
 ```
 
 ## Native builds and configuration
@@ -219,7 +219,7 @@ With Node 24:
 ```bash
 cd server && npm test               # 4 tests
 cd ../share && npm test             # 5 tests
-cd ../demo-app && npm test          # 6 browser tests
+cd ../demo-app && npm test            # 7 browser tests
 ```
 
 Tests spawn isolated loopback servers with temporary data directories. The core test covers startup, health, CSP/MIME headers, CSRF enforcement, clip creation/listing, and ciphertext-only vault storage. The share suite covers its off-by-default behavior, signing/replay checks, login/CSRF, upload/download rules, lockouts, deletion, and wipe-on-disable. The demo suite drives the built page in headless Chromium against a loopback static server.

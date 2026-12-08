@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { DeviceStage } from "./DeviceStage";
 import {
   DEVICES,
   formatBytes,
@@ -122,7 +123,7 @@ function ClipCard({
       {clip.kind === "file" && (
         <div className="clip-file">
           <span className="file-icon" aria-hidden="true">
-            PDF
+            {(clip.filename?.split(".").at(-1) || "FILE").toUpperCase().slice(0, 4)}
           </span>
           <span className="clip-file-name">{clip.filename}</span>
           <span className="clip-file-size">{formatBytes(clip.size ?? 0)}</span>
@@ -160,6 +161,7 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
   const [now, setNow] = useState(() => Date.now());
   const busy = useRef(false);
   const timers = useRef<number[]>([]);
+  const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
     const clock = window.setInterval(() => setNow(Date.now()), 60_000);
@@ -185,6 +187,43 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
       );
   }, [clips, filter, query]);
 
+  /** Put one new clip on all four screens and in the shared, searchable history. */
+  function publishClip(clip: Clip) {
+    if (busy.current) return;
+    busy.current = true;
+    setSending(true);
+    const timer = window.setTimeout(() => {
+      setClips((current) => [clip, ...current]);
+      setSending(false);
+      setFreshId(clip.id);
+      busy.current = false;
+      const recipients = otherDevices(clip.device);
+      const names = `${recipients.slice(0, -1).join(", ")} and ${recipients.at(-1)}`;
+      notify(`Sent from ${clip.device} to ${names}.`);
+      timers.current.push(window.setTimeout(() => setFreshId(null), 1800));
+    }, 380);
+    timers.current.push(timer);
+  }
+
+  /** A file stays local: only its user-selected name, type and size enter this demo. */
+  function sendFile(device: DeviceName, event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setFrom(device);
+    const created = Date.now();
+    publishClip({
+      id: `file-${created}-${Math.random().toString(36).slice(2, 7)}`,
+      kind: file.type.startsWith("image/") ? "image" : "file",
+      device,
+      filename: file.name,
+      size: file.size,
+      pinned: false,
+      createdAt: created,
+      expiresAt: created + 24 * HOUR,
+    });
+  }
+
   function sendClip(event: FormEvent) {
     event.preventDefault();
     const text = draft.trim();
@@ -204,33 +243,18 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
       notify("That clip is already at the top of your history.");
       return;
     }
-
-    busy.current = true;
-    setSending(true);
-    const timer = window.setTimeout(() => {
-      const id = `clip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      const created = Date.now();
-      setClips((current) => [
-        {
-          id,
-          kind: "text",
-          device: from,
-          text,
-          pinned: false,
-          createdAt: created,
-          expiresAt: created + 24 * HOUR,
-          mono: looksLikeCode(text),
-        },
-        ...current,
-      ]);
-      setDraft("");
-      setSending(false);
-      setFreshId(id);
-      busy.current = false;
-      notify(`Sent from ${from} to ${otherDevices(from).join(" and ")}.`);
-      timers.current.push(window.setTimeout(() => setFreshId(null), 1800));
-    }, 380);
-    timers.current.push(timer);
+    const created = Date.now();
+    publishClip({
+      id: `clip-${created}-${Math.random().toString(36).slice(2, 7)}`,
+      kind: "text",
+      device: from,
+      text,
+      pinned: false,
+      createdAt: created,
+      expiresAt: created + 24 * HOUR,
+      mono: looksLikeCode(text),
+    });
+    setDraft("");
   }
 
   async function copyClip(clip: Clip) {
@@ -272,7 +296,23 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
   }
 
   return (
-    <div className="bench">
+    <>
+      <DeviceStage
+        clips={clips}
+        selected={from}
+        freshId={freshId}
+        copiedId={copiedId}
+        now={now}
+        fileInputs={fileInputs}
+        onSelect={setFrom}
+        onText={(device) => {
+          setFrom(device);
+          document.getElementById("clip-text")?.focus();
+        }}
+        onFile={sendFile}
+        onCopy={copyClip}
+      />
+      <div className="bench">
       <div className="bench-main">
         <div className="bench-bar">
           <div className="presence" aria-label="Devices online">
@@ -289,7 +329,7 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
           </div>
           <span className="live-note">
             <span className="live-dot" aria-hidden="true" />
-            3 devices online
+            4 devices online
           </span>
         </div>
 
@@ -389,13 +429,17 @@ export function SyncBench({ notify }: { notify: (message: string) => void }) {
           {sending ? "Sending…" : "Send clip"}
         </button>
         <p className="composer-note">
-          It appears in the shared history for {otherDevices(from).join(" and ").toLowerCase()}.
+          It appears on the other three devices and in their shared history.
           Expires after 24 hours unless pinned.
         </p>
         <button type="button" className="text-button sample" onClick={useSample}>
           Use a sample
         </button>
+        <button type="button" className="text-button sample" onClick={() => fileInputs.current[from]?.click()}>
+          Attach a file from {from}
+        </button>
       </form>
-    </div>
+      </div>
+    </>
   );
 }

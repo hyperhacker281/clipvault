@@ -1,4 +1,4 @@
-export const DEVICES = ["Laptop", "Phone", "Tablet"] as const;
+export const DEVICES = ["Phone", "Laptop", "MacBook", "iPad"] as const;
 export type DeviceName = (typeof DEVICES)[number];
 
 export type ClipKind = "text" | "image" | "file";
@@ -43,7 +43,7 @@ export function seedClips(now = Date.now()): Clip[] {
     {
       id: "seed-screenshot",
       kind: "image",
-      device: "Tablet",
+      device: "iPad",
       filename: "dashboard-review.png",
       size: 184_320,
       pinned: false,
@@ -72,7 +72,7 @@ export function seedClips(now = Date.now()): Clip[] {
     {
       id: "seed-snippet",
       kind: "text",
-      device: "Laptop",
+      device: "MacBook",
       text: "const ttl = 24 * 60 * 60;\nawait send({ text, ttl });",
       pinned: false,
       createdAt: now - 9 * HOUR,
