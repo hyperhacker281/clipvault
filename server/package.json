@@ -1,0 +1,15 @@
+{
+  "name": "clipvault",
+  "version": "1.15.0",
+  "private": true,
+  "description": "Self-hosted synced clipboard and client-encrypted vault",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/server.test.mjs",
+    "icons": "node tools/make-icons.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

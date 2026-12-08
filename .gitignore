@@ -1,0 +1,38 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/releases/
+*.jks
+*.keystore
+
+# Apple
+ios/Clipvault.xcodeproj/
+ios/DerivedData/
+ios/.build/
+xcuserdata/
+
+# Server/runtime data
+node_modules/
+server/data/
+share/data/
+*.db
+*.db-*
+__pycache__/
+*.pyc
+
+# Build/test output
+dist/
+.DS_Store
+playwright-report/
+test-results/

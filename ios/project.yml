@@ -1,0 +1,81 @@
+name: Clipvault
+options:
+  bundleIdPrefix: com.ritechy
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+targets:
+  Clipvault:
+    type: application
+    platform: iOS
+    sources: [App, Shared, Controls]
+    dependencies:
+      - target: ClipvaultShare
+      - target: ClipvaultWidgets
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Clipvault
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSFaceIDUsageDescription: Unlock your Clipvault vault with Face ID.
+        NSPhotoLibraryAddUsageDescription: Save photos you receive in Clipvault.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.clipvault
+            CFBundleURLSchemes: [clipvault]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.clipvault
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CLIPVAULT_APP"
+  ClipvaultShare:
+    type: app-extension
+    platform: iOS
+    sources: [ShareExt, Shared]
+    info:
+      path: ShareExt/Info.plist
+      properties:
+        CFBundleDisplayName: Clipvault
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 50
+              NSExtensionActivationSupportsMovieWithMaxCount: 20
+              NSExtensionActivationSupportsFileWithMaxCount: 50
+              NSExtensionActivationSupportsAttachmentsWithMaxCount: 50
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.clipvault.share
+  ClipvaultWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Widgets, Shared, Controls]
+    info:
+      path: Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Clipvault
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.clipvault.widgets

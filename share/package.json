@@ -1,0 +1,14 @@
+{
+  "name": "clipvault-share",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated, password-protected expiring share box for ClipVault",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/share.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

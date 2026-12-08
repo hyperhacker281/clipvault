@@ -1,0 +1,32 @@
+# Keep this service isolated from the private server, with separate storage and network policy.
+services:
+  share:
+    build: .
+    restart: unless-stopped
+    mem_limit: 256m
+    pids_limit: 128
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SHARE_PASSWORD_HASH: ${SHARE_PASSWORD_HASH:?Set SHARE_PASSWORD_HASH; see .env.example}
+      SHARE_SECRET: ${SHARE_SECRET:?Set SHARE_SECRET; see .env.example}
+    volumes:
+      - share-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  share-data:
